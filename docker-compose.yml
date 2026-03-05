@@ -1,0 +1,32 @@
+version: "3.9"          # Version du format docker-compose utilisé
+
+services:               # Début de la définition des services (chacun donnera au moins un conteneur)
+  db:                   # Nom du service pour la base de données MySQL
+    image: mysql:8      # Image utilisée : MySQL version 8
+    container_name: demo-mysql   # Nom explicite du conteneur (facultatif mais pratique)
+    restart: always     # Redémarre automatiquement si le conteneur s’arrête (sauf stop manuel)
+    environment:        # Variables d’environnement passées au conteneur MySQL
+      MYSQL_ROOT_PASSWORD: rootpassword  # Mot de passe du compte root
+      MYSQL_DATABASE: demo_db            # Base créée automatiquement au démarrage
+      MYSQL_USER: demo_user              # Utilisateur supplémentaire créé
+      MYSQL_PASSWORD: demo_pass          # Mot de passe de cet utilisateur
+    ports:
+      - "3306:3306"     # Expose MySQL : port 3306 du conteneur → port 3306 de ta machine
+    volumes:
+      - db_data:/var/lib/mysql   # Monte un volume persistant pour les fichiers de données MySQL
+
+  phpmyadmin:           # Deuxième service : interface web phpMyAdmin
+    image: phpmyadmin/phpmyadmin  # Image officielle phpMyAdmin
+    container_name: demo-phpmyadmin  # Nom du conteneur phpMyAdmin
+    restart: always     # Redémarre automatiquement si nécessaire
+    environment:
+      PMA_HOST: db      # Indique à phpMyAdmin à quel host MySQL se connecter : ici le service "db"
+      PMA_USER: demo_user     # Utilisateur MySQL utilisé par défaut par phpMyAdmin
+      PMA_PASSWORD: demo_pass # Mot de passe de cet utilisateur
+    ports:
+      - "8086:80"       # Expose phpMyAdmin : port 80 du conteneur → port 8086 de ta machine
+    depends_on:
+      - db              # Lance d’abord le service "db" avant "phpmyadmin"
+
+volumes:
+  db_data:              # Déclaration du volume nommé "db_data" (créé et géré par Docker)
